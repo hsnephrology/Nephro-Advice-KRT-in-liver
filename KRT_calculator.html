@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>KRT advice calculator</title>
+<meta name="claude:search" content="A clinical research calculator with two bedside point scores for liver ICU patients with kidney injury: how often nephrologists advised kidney replacement therapy (KRT), and CRRT versus SLED. Enter bedside values and read a points total, a score band and the observed percentage. White page with solid blue result panels. Also known as a dialysis score or KRT risk calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14182b;--mute:#545b75;--line:#c9cede;--field:#fff;--zone:#eef1fb;--blue:#1d3a9e;--on:#fff;--soft:#c9d4ff;--red:#b3202e;--warnbg:#fdecec}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1222;--ink:#eceffc;--mute:#a9b1cf;--line:#3b4468;--field:#171d34;--zone:#171d34;--blue:#2443ad;--red:#ff9aa2;--warnbg:#3a1a24}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1222;--ink:#eceffc;--mute:#a9b1cf;--line:#3b4468;--field:#171d34;--zone:#171d34;--blue:#2443ad;--red:#ff9aa2;--warnbg:#3a1a24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+.w{max-width:1120px;margin:auto;padding:0 max(16px,3vw)}
+.notice{background:var(--warnbg);color:var(--red);padding:10px 0;font-weight:600}
+header{padding:28px 0 8px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:25px;line-height:1.2;margin:0 0 4px}h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}.mute{color:var(--mute)}
+.score{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:26px 0;border-top:2px solid var(--ink);margin-top:18px;align-items:start}
+.out{background:var(--blue);color:var(--on);border-radius:10px;padding:22px;position:sticky;top:12px}
+@media(max-width:680px){.score{grid-template-columns:minmax(0,1fr)}.out{position:static}}
+fieldset,.f{border:0;padding:12px 0;margin:0;border-bottom:1px solid var(--line)}
+legend,.f>label{font-weight:600;padding:0;display:block;float:left;width:100%}
+.hint{clear:both;display:block;color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;margin-top:8px;clear:both}
+.row input[type=text]{flex:1 1 110px}.row select{flex:0 1 150px}
+input[type=text],select{height:46px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--mute);border-radius:7px;padding:0 12px}
+.opt{flex:1;position:relative}.opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--mute);border-radius:7px;padding:4px 10px;text-align:center}
+.opt input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.opt input:focus-visible+span,button:focus-visible,input[type=text]:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #6f8cff;outline-offset:2px}
+.err{color:var(--red);font-size:14px;font-weight:600}.err:empty,.conv:empty{display:none}.conv{font-size:14px;color:var(--mute);display:block}
+.tot{display:flex;align-items:baseline;gap:10px}.tot b{font-size:72px;line-height:1;font-variant-numeric:tabular-nums}
+.track{display:flex;gap:3px;margin:16px 0 4px}.track div{font-size:14px;color:var(--soft)}
+.track i{display:block;height:12px;background:rgba(255,255,255,.28);margin-bottom:4px}.track .on i{background:#fff}.track .on{color:#fff;font-weight:700}
+.band{font-size:21px;font-weight:700;line-height:1.25;margin:12px 0 6px}
+.flag{background:#fff;color:#8d1522;border-radius:7px;padding:10px 12px;margin-top:12px;font-size:15px}
+.out ul{list-style:none;margin:14px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.35);font-size:15px}
+.out li{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:7px;border:1px solid var(--ink);background:none;color:inherit;cursor:pointer}
+.out button{border-color:#fff}
+.info{background:var(--zone);padding:28px 0 36px;margin-top:24px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child,th:last-child{text-align:right;padding-right:0}
+.info li{margin-bottom:6px}.info ul{padding-left:20px;margin:0}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="notice" id="notice"><div class="w">Research preview. Not for patient care. The scores are unpublished, may change and have not been tested at any other hospital.</div></div>
+<div class="w">
+<header><h1>KRT advice calculator</h1>
+<p>Two bedside scores for patients in a liver ICU with a nephrology consult. They estimate what the nephrologist would advise, not what is correct for the patient.</p>
+<div class="bar"><button id="example" type="button">Fill in an example</button><button id="clear" type="button">Clear all</button><button id="save" type="button" hidden>Download to use offline</button></div>
+<p class="mute" id="status" role="status"></p></header>
+<main>
+<section class="score" aria-labelledby="h-krt"><div><h2 id="h-krt">1. Would KRT be advised?</h2><p class="mute">KRT versus conservative care. Use values from the time of the consult.</p><div id="in-krt"></div></div><div class="out" id="out-krt" aria-live="polite"></div></section>
+<section class="score" aria-labelledby="h-mod"><div><h2 id="h-mod">2. CRRT or SLED?</h2><p class="mute">Use only once KRT has been advised. Ventilation is carried over from score 1.</p><div id="in-mod"></div></div><div class="out" id="out-mod" aria-live="polite"></div></section>
+</main></div>
+<div class="info"><div class="w"><div class="cols">
+<div><h3>Before you rely on it</h3><ul>
+<li>Percentages show how often nephrologists at one centre advised that option. They do not show that it was the right choice or that it improved outcome.</li>
+<li>Potassium, pH and fluid overload are not in the scores. An emergency reason for KRT takes priority over any total.</li>
+<li>Measure ammonia if hyperammonaemia is suspected. An unmeasured ammonia adds 0 points and can make the CRRT score too low.</li>
+<li>The scores do not cover haemodialysis versus other options, patients outside a liver ICU, or anyone under 18.</li>
+<li>Do not use this tool in place of a nephrology assessment.</li></ul></div>
+<div><h3>Where the scores come from</h3><p id="src-krt"></p><p id="src-mod"></p>
+<p>The AUROC (0.5 is chance, 1 is perfect) comes from cross-validation within the same centre. The band percentages are from the data used to build the scores, so they may look better than they would elsewhere.</p>
+<p><b>Privacy.</b> Your entries are processed on your device. The calculator does not send them anywhere.</p></div>
+<div><h3>Points for score 1</h3><table id="pt-krt"></table></div><div><h3>Points for score 2</h3><table id="pt-mod"></table></div>
+</div><p class="mute" style="margin-top:22px">KRT: kidney replacement therapy. CRRT: continuous renal replacement therapy. SLED: sustained low-efficiency dialysis. AKI: acute kidney injury. MAP: mean arterial pressure. TLC: total leucocyte count. <span id="ver"></span></p></div></div>
+<script>
+/* ===== EDIT HERE: every point, cut-off, band and unit is set in this block ===== */
+const CONFIG = {
+  version: 'Preview 2, 29 December 2026',
+  fileName: 'KRT_calculator.html',
+  // Yes/no items: `points` are given when the answer equals `when`.
+  // Number items: kind 'atLeast' uses the first cut-off reached (highest first); 'below' the first one the value is under (lowest first).
+  // units: [name, factor that converts it to the first unit]
+  items: {
+    aki:  {label:'AKI stage 3 (KDIGO)', when:'yes'},
+    uo:   {label:'Oliguria or anuria', when:'yes'},
+    urea: {label:'Urea', kind:'atLeast', units:[['mg/dL',1],['mmol/L',6.006],['BUN, mg/dL',2.14]], range:[2,800], hint:'Urea, not BUN. If your lab reports BUN, change the unit.'},
+    cr:   {label:'Creatinine', kind:'atLeast', units:[['mg/dL',1],['µmol/L',1/88.4]], range:[0.1,30]},
+    mv:   {label:'On invasive ventilation', when:'yes'},
+    vaso: {label:'Two or more vasopressors', when:'yes'},
+    map:  {label:'MAP', kind:'below', units:[['mmHg',1]], range:[20,200], hint:'(systolic + 2 × diastolic) ÷ 3'},
+    tlc:  {label:'TLC', kind:'atLeast', units:[['×10³/µL',1],['cells/µL',0.001]], range:[0.05,300]},
+    prior:{label:'KRT earlier this admission', when:'no', pointLabel:'No KRT earlier this admission'},
+    nh3:  {label:'Ammonia', kind:'atLeast', units:[['µmol/L',1],['µg/dL',0.587]], range:[1,3000], hint:'Leave blank if not measured.'}
+  },
+  scores: {
+    krt: {
+      points: {aki:3, uo:4, urea:[[200,4],[150,2]], cr:[[4,3]], mv:3}, ask:['aki','uo','urea','cr','mv'],
+      outcome:'KRT', source:'Score 1: 406 consults in 283 patients. AUROC 0.85 (95% CI 0.81–0.89).',
+      bands: [{from:0,text:'Conservative care likely to be advised',events:19,n:132},
+              {from:3,text:'Indeterminate: individualised nephrology assessment',events:46,n:120},
+              {from:6,text:'KRT likely to be advised',events:141,n:154}]
+    },
+    mod: {
+      points: {vaso:5, map:[[75,3],[85,2]], tlc:[[20,4],[11,2]], mv:2, prior:3, nh3:[[150,3]]}, ask:['vaso','map','tlc','prior','nh3'],
+      outcome:'CRRT', source:'Score 2: 201 consults in 153 patients. AUROC 0.95 (95% CI 0.92–0.97). Ammonia was measured in 97 of the 201.',
+      bands: [{from:0,text:'SLED likely to be advised',events:1,n:66},
+              {from:5,text:'Indeterminate: individualised nephrology assessment',events:22,n:63},
+              {from:9,text:'CRRT likely to be advised',events:66,n:72}]
+    }
+  },
+  example: {aki:'yes',uo:'yes',urea:'168',cr:'3.1',mv:'no',vaso:'no',map:'72',tlc:'14.2',prior:'no',nh3:''}
+};
+/* ===== END OF SETTINGS ===== */
+const I=CONFIG.items,S=CONFIG.scores,$=i=>document.getElementById(i);
+const best=p=>Array.isArray(p)?Math.max(...p.map(t=>t[1])):p;
+const maxOf=s=>Object.values(s.points).reduce((a,p)=>a+best(p),0);
+const bandOf=(s,t)=>s.bands.filter(b=>t>=b.from).pop();
+// vals: 'yes' | 'no' | number in the first unit | null when not entered
+function calc(key,vals){
+  const s=S[key],r={total:0,parts:[],blank:[],need:[]};
+  for(const id in s.points){
+    const p=s.points[id],it=I[id],v=vals[id];let q=0;
+    if(v===null||v===undefined)(it.kind?r.blank:r.need).push(id);
+    else if(it.kind){const hit=p.find(t=>it.kind==='below'?v<t[0]:v>=t[0]);q=hit?hit[1]:0}
+    else q=v===it.when?p:0;
+    r.total+=q;r.parts.push([id,q]);
+  }
+  r.high=r.total+r.blank.reduce((a,id)=>a+best(s.points[id]),0);
+  r.band=bandOf(s,r.total);return r;
+}
+function read(){
+  const vals={},bad={};
+  for(const id in I){const it=I[id];
+    if(!it.kind){const c=document.querySelector('input[name='+id+']:checked');vals[id]=c?c.value:null;continue}
+    const raw=$(id).value.trim(),k=it.units[+($(id+'-u')||{value:0}).value];$(id+'-c').textContent='';$(id+'-e').textContent='';
+    $(id).removeAttribute('aria-invalid');vals[id]=null;if(!raw)continue;
+    const x=/^\d*\.?\d+$|^\d+\.$/.test(raw)?parseFloat(raw)*k[1]:NaN;
+    if(!(x>=it.range[0]&&x<=it.range[1])){bad[id]=1;$(id).setAttribute('aria-invalid','true');
+      $(id+'-e').textContent=isNaN(x)?'Enter a plain number, with a point for decimals.':'Check the value and the unit: this is outside the plausible range.';continue}
+    vals[id]=x;if(k[1]!==1)$(id+'-c').textContent='= '+(+x.toPrecision(4))+' '+it.units[0][0];
+  }
+  return{vals,bad};
+}
+const nm=ids=>ids.map(i=>I[i].label.replace(/^(Urea|Creatinine|Ammonia|On|Two)/,m=>m.toLowerCase())).join(', ');
+const pct=b=>Math.round(100*b.events/b.n);
+const rangeTxt=(s,i)=>{const b=s.bands,n=b[i+1];return n?b[i].from+'–'+(n.from-1):b[i].from+' or more'};
+function result(key,vals,bad){
+  const s=S[key],r=calc(key,vals),badIds=Object.keys(s.points).filter(i=>bad[i]);
+  r.badIds=badIds;r.ready=!r.need.length&&!badIds.length;return r;
+}
+function flags(key,r){
+  const s=S[key],f=[];
+  if(!r.blank.length)return f;
+  if(r.blank.includes('nh3'))f.push('Ammonia not entered, so it adds 0 points. A high ammonia would raise this score by '+best(s.points.nh3)+'. Measure it if hyperammonaemia is suspected.');
+  const o=r.blank.filter(i=>i!=='nh3');
+  if(o.length)f.push('Not entered and counted as 0: '+nm(o)+'.');
+  const hb=bandOf(s,r.high);
+  f.push('With the missing value'+(r.blank.length>1?'s':'')+', the total could be up to '+r.high+(hb!==r.band?', which would change the result to “'+hb.text+'”.':'. The result would stay in the same band.'));
+  return f;
+}
+function draw(key,r){
+  const s=S[key],m=maxOf(s);let h='';
+  if(r.ready){
+    h='<div class="tot"><b>'+r.total+'</b><span>of '+m+' points</span></div>';
+  }else h='<div class="tot"><b>–</b><span>of '+m+' points</span></div>';
+  h+='<div class="track">'+s.bands.map((b,i)=>'<div style="flex:'+((s.bands[i+1]?s.bands[i+1].from:m+1)-b.from)+' 1 0" class="'+(r.ready&&b===r.band?'on':'')+'"><i></i>'+rangeTxt(s,i)+'</div>').join('')+'</div>';
+  if(r.ready){
+    h+='<div class="band">'+r.band.text+'</div><div>'+s.outcome+' was advised in <b>'+pct(r.band)+'%</b> of study consults in this band ('+r.band.events+' of '+r.band.n+').</div>';
+    h+=flags(key,r).map(t=>'<div class="flag">'+t+'</div>').join('');
+    h+='<ul>'+r.parts.map(p=>'<li><span>'+(I[p[0]].pointLabel||I[p[0]].label)+(r.blank.includes(p[0])?' (not entered)':'')+'</span><b>'+p[1]+'</b></li>').join('')+'</ul><div class="bar" style="margin-bottom:0"><button type="button" data-copy="'+key+'">Copy result</button></div>';
+  }else h+='<div class="band">'+(r.badIds.length?'Correct the marked value':'Answer the yes/no questions')+'</div><div>'+(r.badIds.length?'Check: '+nm(r.badIds):'Still needed: '+nm(r.need))+'.</div>';
+  $('out-'+key).innerHTML=h;
+}
+function update(){const x=read();for(const k in S)draw(k,result(k,x.vals,x.bad))}
+const ruleTxt=(id,i)=>{const it=I[id],t=S.krt.points[id]&&it.kind?S.krt.points[id]:S.mod.points[id],u=' '+it.units[0][0];
+  if(it.kind==='below')return it.label+(i?' '+t[i-1][0]+' to <'+t[i][0]:' <'+t[i][0])+u;
+  return it.label+(i?' '+t[i][0]+' to <'+t[i-1][0]:' ≥'+t[i][0])+u};
+for(const k in S){const s=S[k];
+  $('in-'+k).innerHTML=s.ask.map(id=>{const it=I[id];
+    if(!it.kind)return '<fieldset><legend>'+it.label+'</legend><div class="row">'+['yes','no'].map(v=>'<label class="opt"><input type="radio" name="'+id+'" id="'+id+'-'+v+'" value="'+v+'"><span>'+(v==='yes'?'Yes':'No')+'</span></label>').join('')+'</div></fieldset>';
+    return '<div class="f"><label for="'+id+'">'+it.label+(it.units.length<2?', '+it.units[0][0]:'')+'</label>'+(it.hint?'<span class="hint">'+it.hint+'</span>':'')+'<div class="row"><input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" aria-describedby="'+id+'-e">'+(it.units.length>1?'<select id="'+id+'-u" aria-label="'+it.label+' unit">'+it.units.map((u,i)=>'<option value="'+i+'">'+u[0]+'</option>').join('')+'</select>':'')+'</div><span class="conv" id="'+id+'-c"></span><span class="err" id="'+id+'-e"></span></div>'}).join('');
+  $('pt-'+k).innerHTML='<tr><th>Item</th><th>Points</th></tr>'+Object.keys(s.points).map(id=>{const p=s.points[id];return (Array.isArray(p)?p.map((t,i)=>[ruleTxt(id,i),t[1]]):[[I[id].pointLabel||I[id].label,p]]).map(r=>'<tr><td>'+r[0].replace('<','&lt;')+'</td><td>'+r[1]+'</td></tr>').join('')}).join('')+'<tr><th>Maximum</th><th>'+maxOf(s)+'</th></tr>';
+  $('src-'+k).textContent=s.source;
+}
+$('ver').textContent='Version: '+CONFIG.version+'.';
+function fill(d){for(const id in I){if(I[id].kind){$(id).value=d[id]||'';if($(id+'-u'))$(id+'-u').value='0'}else for(const v of['yes','no'])$(id+'-'+v).checked=d[id]===v}update()}
+document.addEventListener('input',update);document.addEventListener('change',update);
+$('example').onclick=()=>{fill(CONFIG.example);$('status').textContent='Example values shown. This is not a real patient.'};
+$('clear').onclick=()=>{fill({});$('status').textContent='All entries cleared.'};
+document.addEventListener('input',()=>{$('status').textContent=''});
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.copy;if(!k)return;
+  const x=read(),r=result(k,x.vals,x.bad),s=S[k],b=e.target;
+  const t='KRT advice calculator, score '+(k==='krt'?1:2)+': '+r.total+' of '+maxOf(s)+' points. '+r.band.text+'. '+s.outcome+' was advised in '+pct(r.band)+'% of study consults in this band. '+flags(k,r).join(' ')+' Research preview, not externally validated, not for patient care. '+CONFIG.version+'.';
+  const no=()=>{b.textContent='Copy blocked by browser'};
+  try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},no)}catch(_){no()}});
+// Offline copy: the same page is stored beside this one under CONFIG.fileName. Hidden when already opened from disk.
+(async()=>{if(!/^http/.test(location.protocol))return;const b=$('save');
+  const get=async()=>{const r=await fetch(CONFIG.fileName);if(!r.ok)throw 0;return r.blob()};
+  let go;
+  if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)return;go=async()=>d.save({filename:CONFIG.fileName,data:await get()})}
+  else if(window.top===window)go=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await get());a.download=CONFIG.fileName;a.click()};
+  else return;
+  b.hidden=false;b.onclick=()=>go().then(()=>{$('status').textContent='Saved. Open the file in any browser. It works without internet.'},()=>{$('status').textContent='The download did not go through.'});
+})();
+update();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
